@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Comparison System</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f0f4f8; color: #1a202c; min-height: 100vh; }
+
+        header {
+            background: linear-gradient(135deg, #1a56db, #0e3a9b);
+            color: white;
+            padding: 24px 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        header h1 { font-size: 1.9rem; font-weight: 700; }
+        header p { opacity: 0.8; margin-top: 5px; font-size: 0.9rem; }
+
+        .container { max-width: 1100px; margin: 32px auto; padding: 0 20px; }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+        }
+        .card h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .input-row { display: flex; gap: 10px; }
+        input[type="text"] {
+            flex: 1;
+            padding: 11px 16px;
+            border: 1.5px solid #cbd5e0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus { outline: none; border-color: #1a56db; }
+
+        .btn {
+            padding: 11px 22px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: background 0.15s, transform 0.1s;
+            white-space: nowrap;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: #1a56db; color: white; }
+        .btn-primary:hover { background: #1648c0; }
+        .btn-success { background: #38a169; color: white; }
+        .btn-success:hover { background: #2f855a; }
+        .btn-outline { background: white; color: #1a56db; border: 1.5px solid #1a56db; }
+        .btn-outline:hover { background: #ebf8ff; }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+            gap: 12px;
+            margin-top: 18px;
+        }
+        .stock-card {
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .stock-card:hover { border-color: #1a56db; background: #f0f7ff; }
+        .stock-card.selected { border-color: #1a56db; background: #ebf4ff; }
+        .stock-card .sym { font-weight: 700; font-size: 1.05rem; color: #1a56db; }
+        .stock-card .cname { font-size: 0.78rem; color: #718096; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .stock-card .hint { font-size: 0.72rem; color: #a0aec0; margin-top: 6px; }
+
+        .pills { display: flex; flex-wrap: wrap; gap: 8px; min-height: 36px; margin-bottom: 14px; }
+        .pill {
+            display: flex; align-items: center; gap: 6px;
+            background: #ebf4ff; border: 1.5px solid #1a56db; color: #1a56db;
+            padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;
+        }
+        .pill .remove { cursor: pointer; font-size: 1.1rem; line-height: 1; }
+        .pill .remove:hover { color: #e53e3e; }
+
+        .sub-label { font-size: 0.88rem; color: #718096; margin-bottom: 12px; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+        th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f7fafc; font-size: 0.78rem; font-weight: 700; color: #4a5568; text-transform: uppercase; letter-spacing: 0.04em; }
+        tbody tr:hover { background: #f7fafc; }
+        tbody tr:last-child td { border-bottom: none; }
+
+        .positive { color: #38a169; font-weight: 600; }
+        .negative { color: #e53e3e; font-weight: 600; }
+        .badge { display: inline-block; padding: 3px 9px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
+        .badge-up { background: #c6f6d5; color: #276749; }
+        .badge-down { background: #fed7d7; color: #9b2c2c; }
+
+        .msg-empty  { color: #a0aec0; font-style: italic; text-align: center; padding: 24px; }
+        .msg-loading { text-align: center; color: #718096; padding: 20px; }
+        .msg-error  { background: #fff5f5; color: #c53030; border-radius: 8px; padding: 12px 16px; margin-top: 10px; font-size: 0.9rem; }
+
+        .mt-12 { margin-top: 12px; }
+        .mt-16 { margin-top: 16px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Stock Comparison System</h1>
+    <p>Search stocks, compare performance, and track your search history</p>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <h2>Search Stocks</h2>
+        <div class="input-row">
+            <input type="text" id="searchInput" placeholder="Search by ticker or company name (e.g. Apple, MSFT, Tesla)...">
+            <button class="btn btn-primary" onclick="doSearch()">Search</button>
+        </div>
+        <div id="searchError"></div>
+        <div id="searchResults"></div>
+    </div>
+
+    <div class="card">
+        <h2>Compare Stocks</h2>
+        <div id="selectedPills" class="pills"></div>
+        <p class="sub-label">Select stocks from the results above, or enter symbols directly:</p>
+        <div class="input-row">
+            <input type="text" id="compareInput" placeholder="e.g. AAPL, MSFT, GOOGL">
+            <button class="btn btn-success" id="compareSelectedBtn" onclick="doCompareSelected()" style="display:none">Compare Selected</button>
+            <button class="btn btn-success" onclick="doCompareByInput()">Compare by Symbols</button>
+        </div>
+        <div id="compareError"></div>
+        <div id="compareResults"></div>
+    </div>
+
+    <div class="card">
+        <h2>Search History</h2>
+        <button class="btn btn-outline" onclick="loadHistory()">Refresh History</button>
+        <div id="historyResults" class="mt-16">
+            <p class="msg-empty">Click "Refresh History" to load records.</p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+"use strict";
+
+var lastSearchResults = [];
+var selected = {};   
+
+document.getElementById('searchInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') doSearch();
+});
+document.getElementById('compareInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') doCompareByInput();
+});
+
+function esc(s) {
+    if (s == null) return '';
+    return String(s)
+        .replace(/&/g,  '&amp;')
+        .replace(/</g,  '&lt;')
+        .replace(/>/g,  '&gt;')
+        .replace(/"/g,  '&quot;');
+}
+
+function fmtPrice(v) {
+    return (v && v > 0) ? '$' + Number(v).toFixed(2) : '&mdash;';
+}
+
+function fmtCap(cap) {
+    if (!cap || cap <= 0) return '&mdash;';
+    if (cap >= 1e12) return '$' + (cap / 1e12).toFixed(2) + 'T';
+    if (cap >= 1e9)  return '$' + (cap / 1e9).toFixed(2) + 'B';
+    if (cap >= 1e6)  return '$' + (cap / 1e6).toFixed(2) + 'M';
+    return '$' + cap;
+}
+
+function showError(divId, msg) {
+    document.getElementById(divId).innerHTML = '<div class="msg-error">' + esc(msg) + '</div>';
+}
+
+function clearError(divId) {
+    document.getElementById(divId).innerHTML = '';
+}
+
+function doSearch() {
+    var q = document.getElementById('searchInput').value.trim();
+    if (!q) return;
+    clearError('searchError');
+    document.getElementById('searchResults').innerHTML = '<p class="msg-loading">Searching...</p>';
+
+    fetch('api/search?q=' + encodeURIComponent(q))
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.error) {
+                showError('searchError', data.error);
+                document.getElementById('searchResults').innerHTML = '';
+                return;
+            }
+            lastSearchResults = data;
+            if (!data.length) {
+                document.getElementById('searchResults').innerHTML = '<p class="msg-empty">No results found.</p>';
+                return;
+            }
+            renderSearchResults(data);
+        })
+        .catch(function(e) { showError('searchError', 'Could not reach server: ' + e.message); });
+}
+
+function renderSearchResults(stocks) {
+    var html = '<div class="results-grid">';
+    for (var i = 0; i < stocks.length; i++) {
+        var s = stocks[i];
+        var isSel = selected.hasOwnProperty(s.symbol);
+        html += '<div class="stock-card' + (isSel ? ' selected' : '') + '" data-symbol="' + esc(s.symbol) + '">' +
+            '<div class="sym">' + esc(s.symbol) + '</div>' +
+            '<div class="cname" title="' + esc(s.companyName) + '">' + esc(s.companyName) + '</div>' +
+            '<div class="hint">' + (isSel ? 'Selected — click to deselect' : 'Click to select for comparison') + '</div>' +
+            '</div>';
+    }
+    html += '</div>';
+    document.getElementById('searchResults').innerHTML = html;
+
+    document.querySelectorAll('.stock-card[data-symbol]').forEach(function(card) {
+        card.addEventListener('click', function() {
+            var sym = card.getAttribute('data-symbol');
+            var stock = null;
+            for (var i = 0; i < lastSearchResults.length; i++) {
+                if (lastSearchResults[i].symbol === sym) { stock = lastSearchResults[i]; break; }
+            }
+            if (stock) toggleSelect(sym, stock.companyName || sym);
+        });
+    });
+}
+
+
+function toggleSelect(symbol, companyName) {
+    if (selected.hasOwnProperty(symbol)) {
+        delete selected[symbol];
+    } else {
+        selected[symbol] = companyName;
+    }
+    renderPills();
+    var card = document.querySelector('.stock-card[data-symbol="' + symbol + '"]');
+    if (card) {
+        var isSel = selected.hasOwnProperty(symbol);
+        card.classList.toggle('selected', isSel);
+        var hint = card.querySelector('.hint');
+        if (hint) hint.textContent = isSel ? 'Selected — click to deselect' : 'Click to select for comparison';
+    }
+}
+
+function renderPills() {
+    var symbols = Object.keys(selected);
+    var pillsDiv = document.getElementById('selectedPills');
+    var compareBtn = document.getElementById('compareSelectedBtn');
+    if (symbols.length === 0) {
+        pillsDiv.innerHTML = '';
+        compareBtn.style.display = 'none';
+        return;
+    }
+    var html = '';
+    for (var i = 0; i < symbols.length; i++) {
+        var sym = symbols[i];
+        html += '<div class="pill">' + esc(sym) +
+            '<span class="remove" data-sym="' + esc(sym) + '" title="Remove">&#x2715;</span></div>';
+    }
+    pillsDiv.innerHTML = html;
+
+    pillsDiv.querySelectorAll('.remove[data-sym]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var sym = btn.getAttribute('data-sym');
+            toggleSelect(sym, selected[sym]);
+        });
+    });
+    compareBtn.style.display = symbols.length >= 2 ? 'inline-block' : 'none';
+}
+
+function doCompareSelected() {
+    var symbols = Object.keys(selected).join(',');
+    doCompare(symbols);
+}
+
+function doCompareByInput() {
+    var val = document.getElementById('compareInput').value.trim().toUpperCase().replace(/\s+/g, '');
+    if (!val) { showError('compareError', 'Please enter at least 2 symbols separated by commas.'); return; }
+    doCompare(val);
+}
+
+function doCompare(symbols) {
+    clearError('compareError');
+    document.getElementById('compareResults').innerHTML = '<p class="msg-loading">Fetching stock data...</p>';
+
+    fetch('api/compare?symbols=' + encodeURIComponent(symbols))
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.error) {
+                showError('compareError', data.error);
+                document.getElementById('compareResults').innerHTML = '';
+                return;
+            }
+            if (!data.length) {
+                document.getElementById('compareResults').innerHTML = '<p class="msg-empty">No data returned.</p>';
+                return;
+            }
+            renderCompareTable(data);
+            loadHistory();
+        })
+        .catch(function(e) { showError('compareError', 'Could not reach server: ' + e.message); });
+}
+
+function renderCompareTable(stocks) {
+    var rows = '';
+    for (var i = 0; i < stocks.length; i++) {
+        var s = stocks[i];
+        var changeClass = s.change >= 0 ? 'positive' : 'negative';
+        var sign = s.change >= 0 ? '+' : '';
+        var badgeCls = s.change >= 0 ? 'badge badge-up' : 'badge badge-down';
+        rows += '<tr>' +
+            '<td><strong>' + esc(s.symbol) + '</strong></td>' +
+            '<td>' + esc(s.companyName) + '</td>' +
+            '<td>' + fmtPrice(s.currentPrice) + '</td>' +
+            '<td class="' + changeClass + '">' + sign + Number(s.change).toFixed(2) + '</td>' +
+            '<td><span class="' + badgeCls + '">' + sign + Number(s.changePercent).toFixed(2) + '%</span></td>' +
+            '<td>' + fmtCap(s.marketCap) + '</td>' +
+            '</tr>';
+    }
+    document.getElementById('compareResults').innerHTML =
+        '<table>' +
+        '<thead><tr><th>Symbol</th><th>Company</th><th>Price</th><th>Change ($)</th><th>Change (%)</th><th>Market Cap</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody>' +
+        '</table>';
+}
+
+function loadHistory() {
+    var div = document.getElementById('historyResults');
+    div.innerHTML = '<p class="msg-loading">Loading...</p>';
+
+    fetch('api/history')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (!data || !data.length) {
+                div.innerHTML = '<p class="msg-empty">No history yet. Start searching!</p>';
+                return;
+            }
+            var rows = '';
+            for (var i = 0; i < data.length; i++) {
+                var r = data[i];
+                rows += '<tr>' +
+                    '<td>' + esc(r.searchDate || '') + '</td>' +
+                    '<td>' + esc(r.searchText || '') + '</td>' +
+                    '<td><strong>' + esc(r.stockSymbol || '') + '</strong></td>' +
+                    '<td>' + esc(r.companyName || '') + '</td>' +
+                    '<td>' + fmtPrice(r.price) + '</td>' +
+                    '</tr>';
+            }
+            div.innerHTML =
+                '<table>' +
+                '<thead><tr><th>Date</th><th>Search Term</th><th>Symbol</th><th>Company</th><th>Price</th></tr></thead>' +
+                '<tbody>' + rows + '</tbody>' +
+                '</table>';
+        })
+        .catch(function() {
+            div.innerHTML = '<p class="msg-error">Failed to load history.</p>';
+        });
+}
+
+loadHistory();
+</script>
+
+</body>
+</html>

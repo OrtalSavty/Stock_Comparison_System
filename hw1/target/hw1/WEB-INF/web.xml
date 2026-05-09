@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app
+    version="4.0"
+    xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+    xmlns:javaee="http://xmlns.jcp.org/xml/ns/javaee"
+    xmlns:xml="http://www.w3.org/XML/1998/namespace"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd">
+  <display-name>Stock Comparison System</display-name>
+
+  <servlet>
+    <servlet-name>SearchServlet</servlet-name>
+    <servlet-class>presentation.SearchServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>SearchServlet</servlet-name>
+    <url-pattern>/api/search</url-pattern>
+  </servlet-mapping>
+
+  <servlet>
+    <servlet-name>StockServlet</servlet-name>
+    <servlet-class>presentation.StockServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>StockServlet</servlet-name>
+    <url-pattern>/api/stock</url-pattern>
+  </servlet-mapping>
+
+  <servlet>
+    <servlet-name>CompareServlet</servlet-name>
+    <servlet-class>presentation.CompareServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>CompareServlet</servlet-name>
+    <url-pattern>/api/compare</url-pattern>
+  </servlet-mapping>
+
+  <servlet>
+    <servlet-name>HistoryServlet</servlet-name>
+    <servlet-class>presentation.HistoryServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>HistoryServlet</servlet-name>
+    <url-pattern>/api/history</url-pattern>
+  </servlet-mapping>
+
+</web-app>
