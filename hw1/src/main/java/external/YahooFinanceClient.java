@@ -21,7 +21,7 @@ public class YahooFinanceClient {
 
     // משתנים
     // RapidAPI הסיסמה האישית מול
-    private static final String API_KEY = "5125db3ec9msh3605ef1db302598p135195jsn04ed05369981";
+    private static final String API_KEY = "ENTER_YOUR_API_KEY";
     private static final String API_HOST = "yahoo-finance15.p.rapidapi.com";
     // הגתובת המדוייקת בשרת שאנו פונים אליה לחיפוש מניה או קבלת נתונים
     private static final String BASE_URL = "https://yahoo-finance15.p.rapidapi.com";
@@ -113,10 +113,12 @@ public class YahooFinanceClient {
         if (value == null || value.isBlank()) {
             return 0;
         }
+        // ניקוי תווים לא רלוונטיים
         String normalized = value.replace("$", "")
                 .replace(",", "")
                 .replace("%", "")
                 .trim();
+
         if (normalized.isEmpty() || "N/A".equalsIgnoreCase(normalized)) {
             return 0;
         }

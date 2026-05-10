@@ -35,6 +35,7 @@ public class CompareServlet extends HttpServlet {
             resp.getWriter().write("{\"error\":\"Missing parameter symbols\"}");
             return;
         }
+        // קבלה של רשימה ופיצול של במניות
         List<String> symbols = Arrays.stream(symbolsParam.split(","))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())

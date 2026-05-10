@@ -19,6 +19,10 @@
 
         .container { max-width: 1100px; margin: 32px auto; padding: 0 20px; }
 
+        p.sub-label{
+            font-size: 20px;
+        }
+
         .card {
             background: white;
             border-radius: 12px;
@@ -137,7 +141,7 @@
     <div class="card">
         <h2>Compare Stocks</h2>
         <div id="selectedPills" class="pills"></div>
-        <p class="sub-label">Select stocks from the results above, or enter symbols directly:</p>
+        <p class="sub-label">Select stocks from the results above, or enter symbols directly: </p>
         <div class="input-row">
             <input type="text" id="compareInput" placeholder="e.g. AAPL, MSFT, GOOGL">
             <button class="btn btn-success" id="compareSelectedBtn" onclick="doCompareSelected()" style="display:none">Compare Selected</button>
